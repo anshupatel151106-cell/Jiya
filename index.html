@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>New Year 2027 Surprise - Anshu &amp; Jiya</title>
+
+  <!-- Google Fonts: Dancing Script (Golden Titles), Caveat (Handwritten Letter), Poppins (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-top: #171128;
+      --bg-bottom: #0e091c;
+      --gold: #f7d06b;
+      --gold-soft: #ffe8a3;
+      --cream: #f6efe2;
+      --pink: #f27da2;
+      --pink-deep: #e86e96;
+      --road-purple: #7d43ad;
+      --road-border: #3d1e5d;
+      --envelope-bg: #4a2574;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: #f9f6ff;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* Fullscreen Background Canvases */
+    #starCanvas, #fireworksCanvas, #heartCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #starCanvas { z-index: 1; }
+    #fireworksCanvas { z-index: 2; opacity: 0; transition: opacity 0.6s ease; }
+    #fireworksCanvas.visible { opacity: 1; }
+    #heartCanvas { z-index: 3; opacity: 0; transition: opacity 0.8s ease; }
+    #heartCanvas.visible { opacity: 1; }
+
+    /* Typography */
+    .script-gold {
+      font-family: 'Dancing Script', cursive;
+      color: var(--gold);
+      text-shadow: 0 0 22px rgba(247, 208, 107, 0.45), 0 2px 10px rgba(0, 0, 0, 0.45);
+      font-weight: 700;
+    }
+    .script-cream {
+      font-family: 'Dancing Script', cursive;
+      color: var(--cream);
+      text-shadow: 0 0 18px rgba(246, 239, 226, 0.35);
+      font-weight: 700;
+    }
+    .handwritten {
+      font-family: 'Caveat', cursive;
+    }
+
+    /* Buttons */
+    .pink-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+      color: #170e28;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 13px 28px;
+      border-radius: 9999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(242, 125, 162, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .pink-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(242, 125, 162, 0.48);
+      filter: brightness(1.05);
+    }
+    .pink-pill:active { transform: scale(0.96); }
+
+    .outline-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(23, 17, 40, 0.55);
+      color: var(--cream);
+      font-family: 'Poppins', sans-serif;
+      font-weight: 500;
+      font-size: 15px;
+      padding: 12px 28px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(247, 208, 107, 0.65);
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .outline-pill:hover {
+      background: rgba(247, 208, 107, 0.14);
+      transform: translateY(-2px);
+    }
+    .outline-pill:active { transform: scale(0.96); }
+
+    /* Floating Bottom-Right Circular Music Toggle Button */
+    .music-fab {
+      position: fixed;
+      bottom: 22px;
+      right: 20px;
+      z-index: 60;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(23, 17, 40, 0.78);
+      border: 1.5px solid rgba(247, 208, 107, 0.75);
+      color: var(--gold-soft);
+      font-size: 22px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .music-fab:active { transform: scale(0.92); }
+    .music-fab.playing {
+      animation: musicPulse 2s ease-in-out infinite;
+    }
+    .music-fab.muted {
+      opacity: 0.6;
+      color: #c8bddb;
+      border-color: rgba(246, 239, 226, 0.35);
+    }
+    .music-fab.muted::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 2px;
+      background: #f27da2;
+      transform: rotate(-45deg);
+      border-radius: 2px;
+    }
+    @keyframes musicPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(247, 208, 107, 0.42), 0 8px 24px rgba(0, 0, 0, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(247, 208, 107, 0), 0 8px 24px rgba(0, 0, 0, 0.45); }
+    }
+
+    /* Scene Layout */
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+    }
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px 80px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      overflow-y: auto;
+    }
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Scene 1: Road Journey */
+    .s1-title {
+      font-size: clamp(2rem, 7vw, 2.7rem);
+      margin-bottom: 14px;
+    }
+    .journey-box {
+      position: relative;
+      width: min(310px, 88vw);
+      height: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .arch-glow {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 100px;
+      border-radius: 70px 70px 0 0;
+      background: radial-gradient(ellipse at 50% 80%, rgba(247, 208, 107, 0.65) 0%, rgba(247, 208, 107, 0.2) 48%, rgba(247, 208, 107, 0) 78%);
+      filter: blur(8px);
+      pointer-events: none;
+    }
+    .badge-2027 {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 4px 16px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(247, 208, 107, 0.85);
+      background: rgba(23, 17, 40, 0.92);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 0 18px rgba(247, 208, 107, 0.45);
+    }
+    .badge-2026 {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 4px 18px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(247, 208, 107, 0.6);
+      background: rgba(23, 17, 40, 0.94);
+      color: var(--gold-soft);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .road-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .travel-badges {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+    }
+    .pill-me {
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--pink);
+      color: #170e28;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1.5px solid #fff;
+      margin-right: -5px;
+      z-index: 2;
+    }
+    .pill-you {
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--gold);
+      color: #170e28;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1.5px solid #fff;
+      z-index: 1;
+    }
+    .s1-hint {
+      font-size: 12px;
+      color: rgba(233, 223, 249, 0.65);
+      margin-top: 10px;
+    }
+
+    /* Scene 2: Welcome 2027 */
+    .welcome-badge {
+      padding: 6px 18px;
+      border-radius: 9999px;
+      background: rgba(23, 17, 40, 0.72);
+      border: 1px solid rgba(247, 208, 107, 0.45);
+      color: var(--gold-soft);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      font-weight: 500;
+      margin-bottom: 20px;
+      backdrop-filter: blur(4px);
+    }
+    .s2-title {
+      font-size: clamp(3rem, 11vw, 4.6rem);
+      line-height: 1.08;
+      margin-bottom: 8px;
+    }
+    .s2-name {
+      font-size: clamp(2.4rem, 8.5vw, 3.4rem);
+      margin-bottom: 36px;
+    }
+
+    /* Scene 3: Cute Memories Carousel */
+    .s3-title {
+      font-size: clamp(2.4rem, 8vw, 3.2rem);
+      margin-bottom: 4px;
+    }
+    .s3-sub {
+      font-size: 13px;
+      color: rgba(233, 223, 249, 0.8);
+      margin-bottom: 12px;
+    }
+    .carousel-shell {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .carousel-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+      max-width: 330px;
+      padding: 12px 10px 18px;
+      scrollbar-width: none;
+    }
+    .carousel-track::-webkit-scrollbar { display: none; }
+    .polaroid-slide {
+      flex: 0 0 100%;
+      scroll-snap-align: center;
+      display: flex;
+      justify-content: center;
+      padding: 0 8px;
+    }
+    .polaroid-card {
+      width: 100%;
+      max-width: 286px;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 11px 11px 36px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52);
+      transform: rotate(-1.1deg);
+    }
+    .polaroid-slide:nth-child(even) .polaroid-card {
+      transform: rotate(1.1deg);
+    }
+    .polaroid-photo-area {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 300px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #27164e, #3f2278);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .polaroid-photo-area img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: var(--gold-soft);
+      font-size: 13px;
+    }
+    .carousel-arrow {
+      position: absolute;
+      z-index: 20;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(23, 17, 40, 0.85);
+      border: 1px solid rgba(247, 208, 107, 0.55);
+      color: var(--gold);
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .carousel-arrow.prev { left: 2px; }
+    .carousel-arrow.next { right: 2px; }
+    .dots-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 4px 0 8px;
+    }
+    .dot-btn {
+      height: 7px;
+      width: 7px;
+      border-radius: 9999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .dot-btn.active {
+      width: 20px;
+      background: var(--gold);
+    }
+    .swipe-hint {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: rgba(233, 223, 249, 0.72);
+      margin-bottom: 18px;
+    }
+
+    /* Scene 4: Envelope & Handwritten Letter */
+    .s4-title {
+      font-size: clamp(2.4rem, 8vw, 3.2rem);
+      margin-bottom: 4px;
+    }
+    .s4-sub {
+      font-size: 13px;
+      color: rgba(233, 223, 249, 0.8);
+      margin-bottom: 18px;
+    }
+    .envelope-wrap {
+      position: relative;
+      width: min(320px, 88vw);
+      height: 200px;
+      margin: 8px auto 16px;
+      cursor: pointer;
+      perspective: 900px;
+    }
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--envelope-bg);
+      border-radius: 14px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
+      border: 1px solid rgba(247, 208, 107, 0.28);
+      overflow: hidden;
+    }
+    .envelope-left {
+      position: absolute;
+      inset: 0;
+      background: #401f66;
+      clip-path: polygon(0 0, 50% 52%, 0 100%);
+      z-index: 2;
+    }
+    .envelope-right {
+      position: absolute;
+      inset: 0;
+      background: #46236e;
+      clip-path: polygon(100% 0, 50% 52%, 100% 100%);
+      z-index: 2;
+    }
+    .envelope-bottom {
+      position: absolute;
+      inset: 0;
+      background: #381b59;
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      z-index: 3;
+    }
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 55%;
+      background: #582e89;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.65s ease;
+      z-index: 4;
+      border-bottom: 1px solid rgba(247, 208, 107, 0.22);
+    }
+    .envelope-wrap.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+    .heart-seal {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -44%);
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff9ec0, var(--pink-deep));
+      border: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      z-index: 5;
+      box-shadow: 0 0 22px rgba(242, 125, 162, 0.6);
+      animation: sealPulse 2s ease-in-out infinite;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .envelope-wrap.open .heart-seal {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -44%) scale(0.6);
+    }
+    @keyframes sealPulse {
+      0%, 100% { transform: translate(-50%, -44%) scale(1); }
+      50% { transform: translate(-50%, -44%) scale(1.09); }
+    }
+
+    .letter-card {
+      display: none;
+      width: min(350px, 90vw);
+      max-height: 52vh;
+      overflow-y: auto;
+      background: var(--cream);
+      color: #36221b;
+      border-radius: 14px;
+      padding: 22px 22px 24px;
+      margin: 6px auto 20px;
+      text-align: left;
+      font-size: 21px;
+      line-height: 1.48;
+      white-space: pre-line;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(247, 208, 107, 0.5);
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .letter-card.visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .hidden { display: none !important; }
+
+    /* Scene 5: Particle Heart Finale */
+    .heart-spacer {
+      height: 250px;
+      width: 100%;
+      pointer-events: none;
+    }
+    .s5-title {
+      font-size: clamp(2.3rem, 8.5vw, 3.3rem);
+      margin-bottom: 6px;
+    }
+    .s5-sub {
+      font-size: 15px;
+      font-style: italic;
+      color: rgba(246, 239, 226, 0.82);
+      margin-bottom: 26px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Fullscreen Background Canvases -->
+  <canvas id="starCanvas"></canvas>
+  <canvas id="fireworksCanvas"></canvas>
+  <canvas id="heartCanvas"></canvas>
+
+  <!-- Background Music: starts right from Scene 1 (autoplay + first-tap fallback) -->
+  <audio id="bgMusic" src="song.mp3" loop preload="auto" autoplay playsinline></audio>
+
+  <!-- Floating Bottom-Right Circular Music Button -->
+  <button id="musicFab" class="music-fab" type="button" aria-label="Toggle music">♪</button>
+
+  <main class="stage">
+    <!-- ==================== SCENE 1: A LITTLE JOURNEY TOGETHER ==================== -->
+    <section id="scene1" class="scene active" aria-label="Scene 1: A little journey together">
+      <h1 class="script-gold s1-title">A little journey together...</h1>
+
+      <div id="journeyBox" class="journey-box" title="Tap anywhere to start music or continue">
+        <div class="arch-glow"></div>
+        <div class="badge-2027">2027</div>
+
+        <svg id="roadSvg" class="road-svg" viewBox="0 0 300 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Glowing Golden Arch -->
+          <path d="M98 92 V56 A52 52 0 0 1 202 56 V92" stroke="#f7d06b" stroke-width="3" fill="rgba(247,208,107,0.08)" />
+          <!-- Road Dark Purple Inner Border -->
+          <path d="M150 408 C150 340, 232 330, 232 268 C232 200, 68 205, 68 142 C68 102, 150 100, 150 58"
+                stroke="#3d1e5d" stroke-width="64" stroke-linecap="round" />
+          <!-- Road Purple Fill -->
+          <path d="M150 408 C150 340, 232 330, 232 268 C232 200, 68 205, 68 142 C68 102, 150 100, 150 58"
+                stroke="#7d43ad" stroke-width="54" stroke-linecap="round" />
+          <!-- Crisp White Dashed Center Line (also the animation path) -->
+          <path id="journeyPath" d="M150 408 C150 340, 232 330, 232 268 C232 200, 68 205, 68 142 C68 102, 150 100, 150 58"
+                stroke="rgba(255,255,255,0.92)" stroke-width="3" stroke-dasharray="10 10" stroke-linecap="round" />
+        </svg>
+
+        <div id="travelBadges" class="travel-badges">
+          <span class="pill-me">Me</span>
+          <span class="pill-you">You</span>
+        </div>
+
+        <div class="badge-2026">2026</div>
+      </div>
+
+      <p class="s1-hint">Tap anywhere for music &bull; Skip to 2027 →</p>
+    </section>
+
+    <!-- ==================== SCENE 2: HAPPY NEW YEAR! JIYA ==================== -->
+    <section id="scene2" class="scene" aria-label="Scene 2: Happy New Year Jiya">
+      <div class="welcome-badge">✨ WELCOME 2027</div>
+      <h1 class="script-gold s2-title">Happy New Year!</h1>
+      <p class="script-cream s2-name">Jiya</p>
+      <button id="toScene3Btn" class="pink-pill" type="button">See our memories →</button>
+    </section>
+
+    <!-- ==================== SCENE 3: CUTE MEMORIES (10 PHOTOS) ==================== -->
+    <section id="scene3" class="scene" aria-label="Scene 3: Cute Memories">
+      <h2 class="script-gold s3-title">Cute Memories</h2>
+      <p class="s3-sub">A few moments I never want to forget ♡</p>
+
+      <div class="carousel-shell">
+        <button id="prevSlideBtn" class="carousel-arrow prev" type="button" aria-label="Previous photo">‹</button>
+        <div id="carouselTrack" class="carousel-track"></div>
+        <button id="nextSlideBtn" class="carousel-arrow next" type="button" aria-label="Next photo">›</button>
+      </div>
+
+      <div id="carouselDots" class="dots-row"></div>
+      <div class="swipe-hint">
+        <span id="photoIndexLabel">1 / 10</span>
+        <span>•</span>
+        <span>Swipe →</span>
+      </div>
+
+      <button id="toScene4Btn" class="pink-pill" type="button">A letter for you →</button>
+    </section>
+
+    <!-- ==================== SCENE 4: A LETTER FOR YOU ==================== -->
+    <section id="scene4" class="scene" aria-label="Scene 4: A Letter for You">
+      <h2 class="script-gold s4-title">A Letter for You</h2>
+      <p id="letterSubtitle" class="s4-sub">Tap the heart seal to open your letter</p>
+
+      <div id="envelopeWrap" class="envelope-wrap" role="button" tabindex="0" aria-label="Tap the heart seal to open your letter">
+        <div class="envelope-body">
+          <div class="envelope-left"></div>
+          <div class="envelope-right"></div>
+          <div class="envelope-bottom"></div>
+        </div>
+        <div class="envelope-flap"></div>
+        <div class="heart-seal" aria-hidden="true">❤️</div>
+      </div>
+
+      <div id="letterCard" class="letter-card handwritten">Dear Jiya,
+
+Thank you soo much 😍 my wife 😍 mari life ma aava mate tari sathe 2023, 2024, 2025 and have 2026 pn aapde jagadi bhega ray ne kadyu che beta aangd pn aapde lifetime sudhi aamj aana thi vadhare pyar thi aana thi vadhare jagadi ne 😁 reva nu che once again thank you soo much my love mari life ma mari sathidar ban va mate 🥰
+I LOVE YOU MAR BACHUU 😘😘
+I LOVE YOU MAR JIYUU 😘😘
+
+— Anshu</div>
+
+      <button id="toScene5Btn" class="pink-pill hidden" type="button">One last thing →</button>
+    </section>
+
+    <!-- ==================== SCENE 5: SPARKLING PARTICLE HEART FINALE ==================== -->
+    <section id="scene5" class="scene" aria-label="Scene 5: Happy New Year Finale">
+      <div class="heart-spacer"></div>
+      <h2 class="script-gold s5-title">Happy New Year, Jiya</h2>
+      <p class="s5-sub">With love, Anshu</p>
+      <button id="replayBtn" class="outline-pill" type="button">Watch again ↻</button>
+    </section>
+  </main>
+
+  <script>
+    /* =====================================================================
+       1. BACKGROUND MUSIC (song.mp3) — Starts RIGHT from Scene 1
+       ===================================================================== */
+    const bgMusic = document.getElementById('bgMusic');
+    const musicFab = document.getElementById('musicFab');
+
+    function syncMusicUI() {
+      const playing = !bgMusic.paused && !bgMusic.muted;
+      musicFab.classList.toggle('playing', playing);
+      musicFab.classList.toggle('muted', !playing);
+    }
+
+    async function tryPlayMusic() {
+      try {
+        bgMusic.muted = false;
+        await bgMusic.play();
+      } catch (_) {
+        // Mobile browsers may block autoplay until the first user tap
+      }
+      syncMusicUI();
+    }
+
+    // Attempt immediate autoplay on load
+    window.addEventListener('DOMContentLoaded', tryPlayMusic);
+
+    // Fallback: start song.mp3 immediately on the very first tap/pointerdown anywhere
+    document.addEventListener('pointerdown', () => {
+      if (bgMusic.paused) tryPlayMusic();
+    }, { once: true });
+
+    musicFab.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (bgMusic.paused) {
+        await tryPlayMusic();
+      } else {
+        bgMusic.muted = !bgMusic.muted;
+        syncMusicUI();
+      }
+    });
+
+    /* =====================================================================
+       2. SCENE NAVIGATION
+       ===================================================================== */
+    const scenes = [
+      document.getElementById('scene1'),
+      document.getElementById('scene2'),
+      document.getElementById('scene3'),
+      document.getElementById('scene4'),
+      document.getElementById('scene5')
+    ];
+    const fireworksCanvas = document.getElementById('fireworksCanvas');
+    const heartCanvas = document.getElementById('heartCanvas');
+    let currentScene = 1;
+    let journeyRAF = null;
+    let journeyTimeout = null;
+
+    function showScene(num) {
+      currentScene = num;
+      scenes.forEach((s, i) => s.classList.toggle('active', i === num - 1));
+      fireworksCanvas.classList.toggle('visible', num === 2);
+      heartCanvas.classList.toggle('visible', num === 5);
+
+      if (num === 1) {
+        startJourney();
+      } else {
+        cancelAnimationFrame(journeyRAF);
+        clearTimeout(journeyTimeout);
+      }
+
+      if (num === 2) burstFireworks(4);
+      if (num === 5) spawnHeartParticles();
+    }
+
+    document.getElementById('toScene3Btn').addEventListener('click', () => showScene(3));
+    document.getElementById('toScene4Btn').addEventListener('click', () => showScene(4));
+    document.getElementById('toScene5Btn').addEventListener('click', () => showScene(5));
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      resetEnvelope();
+      carouselTrack.scrollTo({ left: 0, behavior: 'auto' });
+      updateDots(0);
+      showScene(1);
+    });
+
+    /* =====================================================================
+       3. SCENE 1: SVG ROAD JOURNEY (Me & You from 2026 -> 2027)
+       ===================================================================== */
+    const journeyPath = document.getElementById('journeyPath');
+    const travelBadges = document.getElementById('travelBadges');
+    const roadSvg = document.getElementById('roadSvg');
+
+    function startJourney() {
+      cancelAnimationFrame(journeyRAF);
+      clearTimeout(journeyTimeout);
+
+      const length = journeyPath.getTotalLength();
+      const duration = 6500; // ~6.5 seconds
+      const startTime = performance.now();
+
+      function step(now) {
+        const t = Math.min((now - startTime) / duration, 1);
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const pt = journeyPath.getPointAtLength(eased * length);
+        const rect = roadSvg.getBoundingClientRect();
+
+        travelBadges.style.left = `${(pt.x / 300) * rect.width}px`;
+        travelBadges.style.top = `${(pt.y / 440) * rect.height}px`;
+
+        if (t < 1) {
+          journeyRAF = requestAnimationFrame(step);
+        } else {
+          journeyTimeout = setTimeout(() => {
+            if (currentScene === 1) showScene(2);
+          }, 450);
+        }
+      }
+      journeyRAF = requestAnimationFrame(step);
+    }
+
+    document.getElementById('scene1').addEventListener('click', () => {
+      tryPlayMusic();
+      if (currentScene === 1) showScene(2);
+    });
+
+    /* =====================================================================
+       4. SCENE 3: 10-PHOTO POLAROID CAROUSEL (66859.jpg - 66868.jpg)
+       ===================================================================== */
+    const PHOTOS = [
+      '66859.jpg', '66860.jpg', '66861.jpg', '66862.jpg', '66863.jpg',
+      '66864.jpg', '66865.jpg', '66866.jpg', '66867.jpg', '66868.jpg'
+    ];
+    const carouselTrack = document.getElementById('carouselTrack');
+    const carouselDots = document.getElementById('carouselDots');
+    const photoIndexLabel = document.getElementById('photoIndexLabel');
+    let activeIdx = 0;
+
+    function buildCarousel() {
+      carouselTrack.innerHTML = '';
+      carouselDots.innerHTML = '';
+
+      PHOTOS.forEach((file, idx) => {
+        const slide = document.createElement('div');
+        slide.className = 'polaroid-slide';
+        slide.innerHTML = `
+          <div class="polaroid-card">
+            <div class="polaroid-photo-area">
+              <img src="${file}" alt="Memory ${idx + 1}" loading="lazy"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="photo-fallback">
+                <span style="font-size:36px;margin-bottom:6px;">📸</span>
+                <span style="font-weight:600;">${file}</span>
+                <span style="font-size:11px;opacity:0.75;margin-top:4px;">Keep in same folder</span>
+              </div>
+            </div>
+          </div>
+        `;
+        carouselTrack.appendChild(slide);
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = `dot-btn ${idx === 0 ? 'active' : ''}`;
+        dot.setAttribute('aria-label', `Photo ${idx + 1}`);
+        dot.addEventListener('click', () => scrollToSlide(idx));
+        carouselDots.appendChild(dot);
+      });
+    }
+
+    function updateDots(idx) {
+      activeIdx = idx;
+      photoIndexLabel.textContent = `${idx + 1} / ${PHOTOS.length}`;
+      [...carouselDots.children].forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+
+    function scrollToSlide(idx) {
+      const target = Math.max(0, Math.min(PHOTOS.length - 1, idx));
+      carouselTrack.scrollTo({ left: target * carouselTrack.clientWidth, behavior: 'smooth' });
+      updateDots(target);
+    }
+
+    carouselTrack.addEventListener('scroll', () => {
+      const w = carouselTrack.clientWidth || 1;
+      const idx = Math.round(carouselTrack.scrollLeft / w);
+      if (idx !== activeIdx && idx >= 0 && idx < PHOTOS.length) updateDots(idx);
+    }, { passive: true });
+
+    document.getElementById('prevSlideBtn').addEventListener('click', () => scrollToSlide(activeIdx - 1));
+    document.getElementById('nextSlideBtn').addEventListener('click', () => scrollToSlide(activeIdx + 1));
+
+    buildCarousel();
+
+    /* =====================================================================
+       5. SCENE 4: ENVELOPE & HEART SEAL
+       ===================================================================== */
+    const envelopeWrap = document.getElementById('envelopeWrap');
+    const letterCard = document.getElementById('letterCard');
+    const letterSubtitle = document.getElementById('letterSubtitle');
+    const toScene5Btn = document.getElementById('toScene5Btn');
+
+    function openEnvelope() {
+      if (envelopeWrap.classList.contains('open')) return;
+      envelopeWrap.classList.add('open');
+      letterSubtitle.textContent = 'From my heart to yours ♡';
+      setTimeout(() => {
+        envelopeWrap.style.display = 'none';
+        letterCard.classList.add('visible');
+        toScene5Btn.classList.remove('hidden');
+      }, 650);
+    }
+
+    function resetEnvelope() {
+      envelopeWrap.classList.remove('open');
+      envelopeWrap.style.display = 'block';
+      letterCard.classList.remove('visible');
+      toScene5Btn.classList.add('hidden');
+      letterSubtitle.textContent = 'Tap the heart seal to open your letter';
+    }
+
+    envelopeWrap.addEventListener('click', openEnvelope);
+    envelopeWrap.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') openEnvelope();
+    });
+
+    /* =====================================================================
+       6. CANVASES: Stars, Fireworks, and Sparkling Particle Heart
+       ===================================================================== */
+    const starCanvas = document.getElementById('starCanvas');
+    const sCtx = starCanvas.getContext('2d');
+    const fCtx = fireworksCanvas.getContext('2d');
+    const hCtx = heartCanvas.getContext('2d');
+
+    let stars = [];
+    let sparks = [];
+    let heartParticles = [];
+
+    function resizeCanvases() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      starCanvas.width = fireworksCanvas.width = heartCanvas.width = w;
+      starCanvas.height = fireworksCanvas.height = heartCanvas.height = h;
+
+      stars = Array.from({ length: 135 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.6 + 0.35,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.02 + 0.006,
+        tint: Math.random() < 0.3 ? '230,210,255' : '255,255,255'
+      }));
+
+      if (currentScene === 5) spawnHeartParticles();
+    }
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+
+    function spawnFirework(x, y) {
+      const colors = ['#f7d06b', '#f27da2', '#70c4ff', '#ffffff'];
+      const count = 34;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+        const speed = Math.random() * 3.8 + 1.2;
+        sparks.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          color: colors[i % colors.length]
+        });
+      }
+    }
+
+    function burstFireworks(count = 3) {
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          if (currentScene !== 2) return;
+          spawnFirework(
+            fireworksCanvas.width * (0.15 + Math.random() * 0.7),
+            fireworksCanvas.height * (0.14 + Math.random() * 0.38)
+          );
+        }, i * 320);
+      }
+    }
+
+    setInterval(() => {
+      if (currentScene === 2) burstFireworks(1);
+    }, 1600);
+
+    function spawnHeartParticles() {
+      const w = heartCanvas.width;
+      const h = heartCanvas.height;
+      const cx = w / 2;
+      const cy = h * 0.34;
+      const scale = Math.min(w, h) * 0.015;
+      const colors = ['#f27da2', '#f7d06b', '#ffffff', '#ffb0cc'];
+
+      const outlineCount = 210;
+      const spineCount = 28;
+      heartParticles = [];
+
+      // Crisp heart outline
+      for (let i = 0; i < outlineCount; i++) {
+        const t = (Math.PI * 2 * i) / outlineCount;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        heartParticles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          tx: cx + hx * scale,
+          ty: cy + hy * scale,
+          r: Math.random() * 2 + 1.1,
+          color: colors[i % colors.length],
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Subtle vertical center line inside heart
+      for (let j = 0; j < spineCount; j++) {
+        const p = j / (spineCount - 1);
+        const yOff = -4.5 + p * 20;
+        heartParticles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          tx: cx,
+          ty: cy + yOff * scale,
+          r: Math.random() * 1.6 + 0.9,
+          color: colors[(j + 1) % colors.length],
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function animate() {
+      // Twinkling Stars
+      sCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+      for (const st of stars) {
+        st.phase += st.speed;
+        const alpha = 0.25 + 0.75 * Math.abs(Math.sin(st.phase));
+        sCtx.fillStyle = `rgba(${st.tint}, ${alpha})`;
+        sCtx.beginPath();
+        sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        sCtx.fill();
+      }
+
+      // Fireworks
+      fCtx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.045;
+        sp.life -= 0.018;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        fCtx.globalAlpha = sp.life;
+        fCtx.fillStyle = sp.color;
+        fCtx.beginPath();
+        fCtx.arc(sp.x, sp.y, 2.3, 0, Math.PI * 2);
+        fCtx.fill();
+      }
+      fCtx.globalAlpha = 1;
+
+      // Sparkling Particle Heart Finale
+      if (currentScene === 5) {
+        hCtx.clearRect(0, 0, heartCanvas.width, heartCanvas.height);
+        const now = performance.now() * 0.0025;
+        const beat = 1 + 0.035 * Math.sin(now * 2.2);
+        const cx = heartCanvas.width / 2;
+        const cy = heartCanvas.height * 0.34;
+
+        for (const p of heartParticles) {
+          const tx = cx + (p.tx - cx) * beat;
+          const ty = cy + (p.ty - cy) * beat;
+          p.x += (tx - p.x) * 0.045;
+          p.y += (ty - p.y) * 0.045;
+          hCtx.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(now * 1.6 + p.phase));
+          hCtx.fillStyle = p.color;
+          hCtx.beginPath();
+          hCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          hCtx.fill();
+        }
+        hCtx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('load', () => {
+      animate();
+      startJourney();
+    });
+  </script>
+</body>
+</html>
